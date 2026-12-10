@@ -20,7 +20,7 @@
           <div class="identity__controls">
             <label class="language-choice" for="language-select"><span>Γλώσσα / Language</span><select id="language-select" aria-label="Γλώσσα / Language"><option value="el">Ελληνικά</option><option value="en">English</option></select></label>
             <label class="theme-switch"><span>Light</span><input id="theme-toggle" type="checkbox" role="switch" aria-label="Dark mode" /><span class="theme-switch__track" aria-hidden="true"></span><span>Dark</span></label>
-            <button class="tour-launch" id="tour-launch" type="button" aria-label="Open tutorial">? <span>Tutorial</span></button>
+            <button class="tour-launch" id="tour-launch" type="button" aria-label="Open tutorial">Tutorial</button>
           </div>
         </header>
 
@@ -173,6 +173,7 @@
         <details class="weather-card" id="weather-card" open>
           <summary><span class="weather-card__icon" id="weather-icon" aria-hidden="true">☁</span><span class="weather-card__heading"><strong>Weather in Kifisia</strong><small id="weather-condition">Loading weather…</small></span><b id="weather-temperature">—</b></summary>
           <div class="weather-card__body">
+            <div class="weather-card__forecast"><div class="weather-card__forecast-head"><strong>Forecast</strong><div class="weather-card__views" role="group" aria-label="Forecast period"><button type="button" data-weather-view="hourly" aria-pressed="true">Hours</button><button type="button" data-weather-view="daily" aria-pressed="false">Days</button></div></div><div class="weather-card__strip" id="weather-forecast"></div><small class="weather-card__caption" id="weather-forecast-caption"></small></div>
             <div class="weather-card__metrics"><div><span>Feels like</span><strong id="weather-feels">—</strong></div><div><span>Humidity</span><strong id="weather-humidity">—</strong></div><div><span>Wind</span><strong id="weather-wind">—</strong></div><div><span>Precipitation</span><strong id="weather-rain">—</strong></div></div>
             <label class="weather-card__toggle"><span>Illustrative 3D weather</span><input id="weather-map-toggle" type="checkbox" checked disabled /></label>
             <p class="weather-card__note">Model estimate for one Kifisia location, not street-level observations. Precipitation is for the preceding 15 minutes.</p>

@@ -7,7 +7,7 @@ const anchors = [[23.8082, 38.0736], [23.8174, 38.0882], [23.8426, 38.1068]].map
   const coordinate = maplibregl.MercatorCoordinate.fromLngLat(point);
   return [(coordinate.x - origin.x) / metres, (coordinate.y - origin.y) / metres];
 });
-const weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=38.0736&longitude=23.8082&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&timezone=Europe%2FAthens&forecast_days=1';
+const weatherUrl = 'https://api.open-meteo.com/v1/forecast?latitude=38.0736&longitude=23.8082&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FAthens&forecast_days=5';
 
 export function weatherKind(code) {
   if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow';
@@ -28,6 +28,26 @@ function condition(code, greek) {
   if (code === 1) return greek ? 'Σχεδόν αίθριος' : 'Mainly clear';
   if (code === 2) return greek ? 'Λίγες νεφώσεις' : 'Partly cloudy';
   return descriptions[weatherKind(code)][greek ? 1 : 0];
+}
+
+function weatherIcon(code, isDay = true) {
+  const kind = weatherKind(code);
+  return kind === 'snow' ? '❄' : kind === 'rain' ? '☂' : kind === 'cloud' ? '☁' : isDay ? '☀' : '☾';
+}
+
+export function forecastPeriods(data, view) {
+  const series = view === 'daily' ? data.daily : data.hourly;
+  const start = view === 'daily' ? 0 : series.time.findIndex((time) => time > data.current.time);
+  if (start < 0) return [];
+  return series.time.slice(start, start + (view === 'daily' ? 5 : 8)).map((time, index) => {
+    const i = start + index;
+    return {
+      time, code: series.weather_code[i],
+      temperature: view === 'daily' ? series.temperature_2m_max[i] : series.temperature_2m[i],
+      minimum: view === 'daily' ? series.temperature_2m_min[i] : null,
+      rain: view === 'daily' ? series.precipitation_probability_max[i] : series.precipitation_probability[i],
+    };
+  });
 }
 
 function createWeatherLayer(map) {
@@ -131,12 +151,13 @@ export function initWeather(map, updateLegend) {
   let latest;
   let lastFetch = 0;
   let refreshFailed = false;
+  let forecastView = 'hourly';
   const render = () => {
     if (!latest) return;
     const greek = document.documentElement.lang === 'el';
     const current = latest.current;
     const kind = weatherKind(current.weather_code);
-    document.querySelector('#weather-icon').textContent = kind === 'snow' ? '❄' : kind === 'rain' ? '☂' : kind === 'cloud' ? '☁' : current.is_day ? '☀' : '☾';
+    document.querySelector('#weather-icon').textContent = weatherIcon(current.weather_code, current.is_day);
     document.querySelector('#weather-temperature').textContent = `${Math.round(current.temperature_2m)}°`;
     document.querySelector('#weather-condition').textContent = condition(current.weather_code, greek);
     document.querySelector('#weather-feels').textContent = `${Math.round(current.apparent_temperature)} °C`;
@@ -148,6 +169,29 @@ export function initWeather(map, updateLegend) {
     document.querySelector('#weather-time').textContent = new Date(`${current.time}Z`).toLocaleString(greek ? 'el-GR' : 'en-GB', {
       timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
     });
+    const strip = document.querySelector('#weather-forecast');
+    strip.replaceChildren();
+    document.querySelector('#weather-forecast-caption').textContent = forecastView === 'daily'
+      ? (greek ? 'Μέγιστη πιθανότητα υετού ανά ημέρα' : 'Maximum precipitation chance each day')
+      : (greek ? 'Πιθανότητα υετού ανά ώρα' : 'Precipitation chance each hour');
+    for (const period of forecastPeriods(latest, forecastView)) {
+      const item = document.createElement('div');
+      item.className = 'weather-card__period';
+      const label = document.createElement('span');
+      label.textContent = forecastView === 'daily'
+        ? new Date(`${period.time}T12:00Z`).toLocaleDateString(greek ? 'el-GR' : 'en-GB', { timeZone: 'UTC', weekday: 'short' })
+        : period.time.slice(11, 16);
+      const icon = document.createElement('i');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = weatherIcon(period.code, forecastView === 'daily' || Number(period.time.slice(11, 13)) >= 7 && Number(period.time.slice(11, 13)) < 19);
+      const temperature = document.createElement('b');
+      temperature.textContent = forecastView === 'daily' ? `${Math.round(period.temperature)}° / ${Math.round(period.minimum)}°` : `${Math.round(period.temperature)}°`;
+      const rain = document.createElement('small');
+      rain.textContent = `${Math.round(period.rain)}%`;
+      rain.setAttribute('aria-label', `${greek ? 'Πιθανότητα υετού' : 'Precipitation chance'} ${Math.round(period.rain)}%`);
+      item.append(label, icon, temperature, rain);
+      strip.append(item);
+    }
     const hasEffect = kind !== 'clear' || current.cloud_cover > 20;
     const stale = Date.now() - lastFetch > 2 * 60 * 60 * 1000;
     status.textContent = stale
@@ -174,6 +218,11 @@ export function initWeather(map, updateLegend) {
           !Number.isInteger(current?.weather_code) ||
           !Number.isFinite(current?.cloud_cover) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(current?.time) ||
           !Number.isFinite(data.utc_offset_seconds)) throw new Error('Invalid weather response');
+      if (!['hourly', 'daily'].every((key) => {
+        const series = data[key];
+        const fields = key === 'daily' ? ['weather_code', 'temperature_2m_max', 'temperature_2m_min', 'precipitation_probability_max'] : ['weather_code', 'temperature_2m', 'precipitation_probability'];
+        return Array.isArray(series?.time) && series.time.length >= 5 && fields.every((field) => Array.isArray(series[field]) && series[field].length === series.time.length && series[field].every(Number.isFinite));
+      })) throw new Error('Invalid forecast response');
       const validAt = Date.parse(`${current.time}Z`) - data.utc_offset_seconds * 1000;
       if (Math.abs(Date.now() - validAt) > 2 * 60 * 60 * 1000) throw new Error('Weather model time is stale');
       latest = data;
@@ -193,6 +242,11 @@ export function initWeather(map, updateLegend) {
     }
   }
   toggle.addEventListener('change', () => { layer.visible = toggle.checked && !!latest; map.triggerRepaint(); updateLegend(); });
+  document.querySelectorAll('[data-weather-view]').forEach((button) => button.addEventListener('click', () => {
+    forecastView = button.dataset.weatherView;
+    document.querySelectorAll('[data-weather-view]').forEach((option) => { option.setAttribute('aria-pressed', String(option === button)); });
+    if (latest) render();
+  }));
   document.querySelector('#language-select').addEventListener('change', () => queueMicrotask(() => {
     if (latest) render();
     else if (status.textContent) {
