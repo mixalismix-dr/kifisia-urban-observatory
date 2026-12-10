@@ -10,6 +10,7 @@ import { createBasemapLabelStyler } from './basemap-labels.js';
 import { initTour } from './tour.js';
 import { initI18n } from './i18n.js';
 import { busStopProgress } from './bus-stop-progress.js';
+import { initWeather } from './weather-layer.js';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
@@ -295,6 +296,15 @@ function updateMapLegend(event) {
     group.append(heading, row);
     const source = buttonId === 'bus-network-button' ? 'OASA GTFS · 2026' : 'Athens GIS / STASY';
     appendLegendSource(group, source, document.querySelector(`#${buttonId}`));
+    content.append(group);
+  }
+  if (document.querySelector('#weather-map-toggle').checked && !document.querySelector('#weather-map-toggle').disabled) {
+    const group = document.createElement('div');
+    group.className = 'map-legend__group';
+    const heading = document.createElement('strong');
+    heading.textContent = 'Illustrative 3D weather';
+    group.append(heading);
+    appendLegendSource(group, 'Open-Meteo · model estimate', document.querySelector('#weather-map-toggle').closest('label'));
     content.append(group);
   }
   if (event?.target?.checked || event?.target?.getAttribute('aria-pressed') === 'true' || event?.target?.id === 'basemap-select') legend.open = true;
@@ -711,6 +721,8 @@ map.on('load', async () => {
     status.textContent = `Boundary unavailable: ${error.message}`;
   }
 });
+
+map.on('load', () => initWeather(map, updateMapLegend));
 
 map.on('error', (event) => {
   if (event.error) status.textContent = `Map data unavailable: ${event.error.message}`;

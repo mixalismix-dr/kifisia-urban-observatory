@@ -170,6 +170,16 @@
 
       <main class="map-stage">
         <div id="map" role="region" aria-label="Interactive 3D map of Kifisia"></div>
+        <details class="weather-card" id="weather-card" open>
+          <summary><span class="weather-card__icon" id="weather-icon" aria-hidden="true">☁</span><span class="weather-card__heading"><strong>Weather in Kifisia</strong><small id="weather-condition">Loading weather…</small></span><b id="weather-temperature">—</b></summary>
+          <div class="weather-card__body">
+            <div class="weather-card__metrics"><div><span>Feels like</span><strong id="weather-feels">—</strong></div><div><span>Humidity</span><strong id="weather-humidity">—</strong></div><div><span>Wind</span><strong id="weather-wind">—</strong></div><div><span>Precipitation</span><strong id="weather-rain">—</strong></div></div>
+            <label class="weather-card__toggle"><span>Illustrative 3D weather</span><input id="weather-map-toggle" type="checkbox" checked disabled /></label>
+            <p class="weather-card__note">Model estimate for one Kifisia location, not street-level observations. Precipitation is for the preceding 15 minutes.</p>
+            <p class="weather-card__source">Model time <time id="weather-time">—</time> · <span>Source:</span> <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+            <p class="weather-card__status" id="weather-status" role="status"></p>
+          </div>
+        </details>
         <button class="selected-bus-return" id="selected-bus-return" type="button" hidden></button>
         <article class="story-card" id="story-card" aria-live="polite" hidden>
           <button class="story-card__close" id="story-close" type="button" aria-label="Close place story">×</button>
