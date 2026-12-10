@@ -16,4 +16,8 @@ test('forecast selects upcoming hours and daily highs and lows', () => {
   };
   assert.deepEqual(forecastPeriods(data, 'hourly'), [{ time: '2026-12-10T12:00', code: 3, temperature: 14, minimum: null, rain: 20 }]);
   assert.deepEqual(forecastPeriods(data, 'daily'), [{ time: '2026-12-10', code: 61, temperature: 16, minimum: 8, rain: 70 }]);
+  data.hourly = { time: Array.from({ length: 10 }, (_, i) => `2026-12-10T${String(i + 11).padStart(2, '0')}:00`), weather_code: Array(10).fill(0), temperature_2m: Array(10).fill(12), precipitation_probability: Array(10).fill(0) };
+  data.daily = { time: Array.from({ length: 6 }, (_, i) => `2026-12-${String(i + 10).padStart(2, '0')}`), weather_code: Array(6).fill(0), temperature_2m_max: Array(6).fill(16), temperature_2m_min: Array(6).fill(8), precipitation_probability_max: Array(6).fill(0) };
+  assert.equal(forecastPeriods(data, 'hourly').length, 4);
+  assert.equal(forecastPeriods(data, 'daily').length, 5);
 });

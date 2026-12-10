@@ -29,7 +29,6 @@ const el = {
   'Wind': 'Άνεμος',
   'Precipitation': 'Υετός',
   'Illustrative 3D weather': 'Ενδεικτική τρισδιάστατη απεικόνιση καιρού',
-  'Model estimate for one Kifisia location, not street-level observations. Precipitation is for the preceding 15 minutes.': 'Εκτίμηση μετεωρολογικού μοντέλου για ένα σημείο της Κηφισιάς, όχι παρατηρήσεις ανά δρόμο. Ο υετός αφορά τα προηγούμενα 15 λεπτά.',
   'Model time': 'Ώρα μοντέλου',
   'Open-Meteo · model estimate': 'Open-Meteo · εκτίμηση μοντέλου',
   'Open tutorial': 'Άνοιγμα οδηγού',

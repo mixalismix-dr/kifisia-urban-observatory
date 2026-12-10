@@ -39,7 +39,7 @@ export function forecastPeriods(data, view) {
   const series = view === 'daily' ? data.daily : data.hourly;
   const start = view === 'daily' ? 0 : series.time.findIndex((time) => time > data.current.time);
   if (start < 0) return [];
-  return series.time.slice(start, start + (view === 'daily' ? 5 : 8)).map((time, index) => {
+  return series.time.slice(start, start + (view === 'daily' ? 5 : 4)).map((time, index) => {
     const i = start + index;
     return {
       time, code: series.weather_code[i],
@@ -170,6 +170,7 @@ export function initWeather(map, updateLegend) {
       timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
     });
     const strip = document.querySelector('#weather-forecast');
+    card.dataset.forecastView = forecastView;
     strip.replaceChildren();
     document.querySelector('#weather-forecast-caption').textContent = forecastView === 'daily'
       ? (greek ? 'Μέγιστη πιθανότητα υετού ανά ημέρα' : 'Maximum precipitation chance each day')
@@ -185,7 +186,7 @@ export function initWeather(map, updateLegend) {
       icon.setAttribute('aria-hidden', 'true');
       icon.textContent = weatherIcon(period.code, forecastView === 'daily' || Number(period.time.slice(11, 13)) >= 7 && Number(period.time.slice(11, 13)) < 19);
       const temperature = document.createElement('b');
-      temperature.textContent = forecastView === 'daily' ? `${Math.round(period.temperature)}° / ${Math.round(period.minimum)}°` : `${Math.round(period.temperature)}°`;
+      temperature.textContent = forecastView === 'daily' ? `${Math.round(period.temperature)}°/${Math.round(period.minimum)}°` : `${Math.round(period.temperature)}°`;
       const rain = document.createElement('small');
       rain.textContent = `${Math.round(period.rain)}%`;
       rain.setAttribute('aria-label', `${greek ? 'Πιθανότητα υετού' : 'Precipitation chance'} ${Math.round(period.rain)}%`);
