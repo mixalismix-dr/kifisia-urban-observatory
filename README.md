@@ -15,6 +15,10 @@ npm run dev
 
 Open the URL printed by Vite. `npm run build` creates the static site in `dist/`.
 
+## Transit help
+
+The lower-right transit panel answers a limited set of Greek and English questions about Line 1 departures and recently reported bus positions. It calls the public [Athens Transit HTTP API](https://github.com/angelospk/staseis-rt/blob/main/docs/API.md) directly from the browser; it has no AI model or server-side chatbot. Each fresh bus result has its own map action, and a station result can locate that station. Bus coordinates are last reported GPS positions and stop being actionable after five minutes. Line 1 departures are scheduled times, labelled indicative whenever the STASY source reports an expired feed.
+
 ## Athens Transit assistant connection
 
 The project-scoped `.codex/config.toml` connects Codex to the read-only [Athens Transit MCP server](https://github.com/angelospk/staseis-rt/blob/main/docs/API.md#mcp-assistants) when this repository is opened as a trusted project. Restart Codex after adding the config. Its tools can answer questions about buses, metro departures and stops. The public website uses the service's HTTP API directly; this MCP connection does not add a chatbot to the website.

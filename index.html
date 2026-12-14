@@ -192,6 +192,17 @@
         <div class="map-status" id="map-status" role="status">Loading map…</div>
         <button class="reset-view" id="reset-view" type="button" aria-label="Show the whole municipality">↗ <span>Whole municipality</span></button>
         <details class="map-legend" id="map-legend" open><summary>Map legend</summary><div id="map-legend-items"></div><div class="map-legend__basemaps"><strong>Base layers</strong><label for="basemap-select">Base map <select id="basemap-select"><option value="street">OpenStreetMap</option><option value="satellite" selected>Esri</option></select></label></div></details>
+        <section class="transit-assistant" id="transit-assistant" aria-label="Transit help">
+          <div class="transit-assistant__panel" id="transit-panel" hidden>
+            <div class="transit-assistant__head"><div><span class="transit-assistant__eyebrow" id="transit-eyebrow">PUBLIC TRANSPORT</span><h2 id="transit-title">Transit help</h2></div><button class="transit-assistant__close" id="transit-close" type="button" aria-label="Close transit help">×</button></div>
+            <p class="transit-assistant__intro" id="transit-intro">Ask about Line 1 departures or where a bus was last reported.</p>
+            <div class="transit-assistant__examples" role="group" aria-label="Example questions"><button type="button" data-transit-example="metro">Next train from Kifissia</button><button type="button" data-transit-example="bus">Where is bus 721?</button></div>
+            <div class="transit-assistant__answer" id="transit-answer" role="status" aria-live="polite"></div>
+            <a class="transit-assistant__source" href="https://github.com/angelospk/staseis-rt/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">Source: Athens Transit API ↗</a>
+            <form class="transit-assistant__form" id="transit-form"><label for="transit-query" id="transit-question-label">Your question</label><div><input id="transit-query" type="text" autocomplete="off" maxlength="120" placeholder="e.g. Where is bus 721?" /><button id="transit-submit" type="submit">Ask</button></div></form>
+          </div>
+          <button class="transit-assistant__launcher" id="transit-launcher" type="button" aria-controls="transit-panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M3 10h18M7 18l-2 3m12-3 2 3M7 7h3m4 0h3"/><circle cx="8" cy="14" r=".8" fill="currentColor"/><circle cx="16" cy="14" r=".8" fill="currentColor"/></svg><span id="transit-launcher-label">Transit help</span></button>
+        </section>
         <template id="type-legend-template"><div class="type-key" aria-label="Building type colors"><span><i style="background:#b88272"></i>Residential</span><span><i style="background:#627fa2"></i>Civic &amp; health</span><span><i style="background:#c49b4a"></i>Business</span><span><i style="background:#9a77a8"></i>Worship</span><span><i style="background:#848f91"></i>Industrial</span><span><i style="background:#8ca6a0"></i>Ancillary</span></div></template>
         <template id="ndvi-legend-template"><div class="ndvi-key" aria-label="NDVI color scale from minus 0.2 to 1"><span>−0.2</span><i></i><span>1.0</span></div></template>
         <template id="density-legend-template"><div class="density-key" aria-label="Tree cover color scale from 1 to 100 percent"><span>1%</span><i></i><span>100%</span></div></template>

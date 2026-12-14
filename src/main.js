@@ -11,6 +11,7 @@ import { initTour } from './tour.js';
 import { initI18n } from './i18n.js';
 import { busStopProgress } from './bus-stop-progress.js';
 import { initWeather } from './weather-layer.js';
+import { initTransitAssistant } from './transit-assistant.js';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
@@ -321,6 +322,7 @@ const map = new maplibregl.Map({
   attributionControl: false,
   canvasContextAttributes: { antialias: !matchMedia('(pointer: coarse)').matches },
 });
+initTransitAssistant(map, maplibregl);
 let updateBasemapLabels;
 
 const mobileLayersButton = document.querySelector('#mobile-layers-toggle');
@@ -1175,8 +1177,9 @@ async function showRailStation(coordinates, name) {
     const times = document.createElement('p');
     times.className = 'route-popup__trip';
     times.textContent = arrivals.length ? arrivals.map((arrival) => {
-      const destination = greek ? arrival.headsign : stops.find((stop) => stop.name?.toUpperCase() === arrival.headsign)?.name_en || arrival.headsign;
-      return `${new Date(arrival.at * 1000).toLocaleTimeString(greek ? 'el-GR' : 'en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit' })} ${destination}`;
+      const destination = stops.find((stop) => stop.name?.toLocaleUpperCase('el').normalize('NFD').replace(/[\u0300-\u036f]/g, '') === arrival.headsign);
+      const label = greek ? `Προορισμός: ${destination?.name || arrival.headsign}` : `to ${destination?.name_en || arrival.headsign}`;
+      return `${new Date(arrival.at * 1000).toLocaleTimeString(greek ? 'el-GR' : 'en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} ${label}`;
     }).join(' · ')
       : 'No scheduled departures available.';
     content.append(times);
