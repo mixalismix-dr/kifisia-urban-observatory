@@ -34,6 +34,30 @@ function setTheme(theme) {
 setTheme(localStorage.getItem('kifisia-theme') === 'dark' ? 'dark' : 'light');
 themeToggle.addEventListener('change', () => setTheme(themeToggle.checked ? 'dark' : 'light'));
 
+const sourcesDialog = document.querySelector('#sources-dialog');
+let sourcesClosing = false;
+document.querySelector('#sources-open').addEventListener('click', () => {
+  sourcesDialog.showModal();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) sourcesDialog.animate([
+    { opacity: 0, transform: 'translateY(6px)' },
+    { opacity: 1, transform: 'translateY(0)' },
+  ], { duration: 220, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+});
+function closeSources() {
+  if (sourcesClosing || !sourcesDialog.open) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { sourcesDialog.close(); return; }
+  sourcesClosing = true;
+  sourcesDialog.animate([
+    { opacity: 1, transform: 'translateY(0)' },
+    { opacity: 0, transform: 'translateY(6px)' },
+  ], { duration: 180, easing: 'cubic-bezier(.4, 0, 1, 1)' }).finished
+    .then(() => { sourcesDialog.close(); sourcesClosing = false; })
+    .catch(() => { sourcesClosing = false; });
+}
+document.querySelector('#sources-close').addEventListener('click', closeSources);
+sourcesDialog.addEventListener('cancel', (event) => { event.preventDefault(); closeSources(); });
+sourcesDialog.addEventListener('click', (event) => { if (event.target === sourcesDialog) closeSources(); });
+
 const places = {
   kifisia: [23.8082244, 38.0736082],
   'nea-erythraia': [23.8173613, 38.0882121],

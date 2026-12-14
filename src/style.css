@@ -29,7 +29,11 @@ a { color: inherit; }
 .identity__name { min-width: 0; flex: 1; }
 h1 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.15; letter-spacing: -.035em; }
 .identity__name p { margin: 6px 0 0; color: #c5d2c5; font-size: 10px; line-height: 1.35; }
-.sidebar__body { padding: 28px 28px 22px; flex: 1; }
+.sidebar__body { display: flex; flex-direction: column; padding: 28px 28px 22px; flex: 1; }
+.sidebar__sources { margin-top: auto; padding-top: 32px; }
+.sidebar__sources button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 12px 3px 4px; border: 0; border-top: 1px solid #d4d8cb; background: transparent; color: #365744; text-align: left; font: 600 11px 'Inter', sans-serif; }
+.sidebar__sources button:hover, .sidebar__sources button:focus-visible { color: #176f72; text-decoration: underline; text-underline-offset: 3px; }
+.sidebar__sources button:focus-visible { outline: 2px solid #285d62; outline-offset: 2px; }
 .edition { display: flex; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid #d4d8cb; font-size: 10px; letter-spacing: .07em; color: #5e7566; }
 .intro { font: 700 33px/1.12 'Inter', sans-serif; letter-spacing: -.045em; margin: 28px 0 10px; max-width: 245px; }
 .description { font-size: 13px; line-height: 1.65; color: #52665b; margin: 0 0 33px; }
@@ -305,6 +309,24 @@ h2 { font-size: 13px; letter-spacing: .01em; margin: 0; font-weight: 700; }
 .rail-station-marker__icon { display: block; width: 32px; height: 20px; color: #a0444d; }
 .rail-station-marker__name { font: 10px 'Inter', sans-serif; white-space: nowrap; }
 .tps-dialog { width: min(1100px, 94vw); max-height: 92vh; max-height: 92dvh; padding: 18px; border: 1px solid #9eb7a5; border-radius: 12px; background: #f8f6ec; color: #20362c; box-shadow: 0 16px 60px #142a25a8; }
+.sources-dialog { width: min(760px, calc(100vw - 28px)); max-height: min(86dvh, 790px); padding: 0; border: 1px solid #afc0b1; border-radius: 17px; background: #fbfaf4; color: #20362c; box-shadow: 0 18px 60px #142a25a8; font: 12px 'Inter', sans-serif; }
+.sources-dialog::backdrop { background: #10251dc9; }
+.sources-dialog__head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: 18px; padding: 22px 26px 17px; border-bottom: 1px solid #dce4d9; background: #fbfaf4; }
+.sources-dialog__head small { color: #617765; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.sources-dialog__head h2 { margin: 5px 0 6px; font-size: 23px; letter-spacing: -.035em; }
+.sources-dialog__head p { margin: 0; color: #587061; font-size: 11px; line-height: 1.5; }
+.sources-dialog__head button { align-self: start; width: 44px; height: 44px; flex: none; border: 1px solid #c6d3c5; border-radius: 10px; background: #eef2ea; color: #365744; font-size: 23px; line-height: 1; }
+.sources-dialog__head button:hover { background: #dce9dc; }
+.sources-dialog__head button:focus-visible, .sources-dialog a:focus-visible { outline: 2px solid #285d62; outline-offset: 2px; }
+.sources-dialog__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px 32px; padding: 23px 26px 26px; }
+.sources-dialog__body section { min-width: 0; }
+.sources-dialog__body h3 { margin: 0 0 10px; color: #284f3b; font-size: 12px; }
+.sources-dialog__body ul { margin: 0; padding: 0; list-style: none; }
+.sources-dialog__body li { display: grid; gap: 3px; padding: 8px 0; border-top: 1px solid #e1e7de; }
+.sources-dialog__body a { width: fit-content; color: #176a70; font-weight: 600; text-decoration: none; }
+.sources-dialog__body a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.sources-dialog__body span { color: #65796b; font-size: 10px; line-height: 1.45; }
+.sources-dialog__foot { padding: 14px 26px 18px; border-top: 1px solid #dce4d9; color: #607466; font-size: 10px; line-height: 1.5; }
 .tps-dialog::backdrop { background: #10251dc9; }
 .tps-dialog__head { display: flex; justify-content: space-between; gap: 15px; align-items: start; }
 .tps-dialog__head small { font: 10px 'Inter', sans-serif; letter-spacing: .08em; color: #587361; }
@@ -337,6 +359,8 @@ h2 { font-size: 13px; letter-spacing: .01em; margin: 0; font-weight: 700; }
 .tour-card button:focus-visible { outline: 2px solid #315c40; outline-offset: 2px; }
 :root[data-theme="dark"] { color-scheme: dark; color: #e5ece4; background: #17231d; }
 [data-theme="dark"] .sidebar { background: #1d2a23; border-color: #415347; }
+[data-theme="dark"] .sidebar__sources button { border-color: #455548; color: #d2e8d7; }
+[data-theme="dark"] .sidebar__sources button:hover, [data-theme="dark"] .sidebar__sources button:focus-visible { color: #9ad8d3; }
 [data-theme="dark"] .identity { background: #14231b; }
 [data-theme="dark"] .language-choice select { background: #263c2e; border-color: #617d68; color: #f2f4ed; }
 [data-theme="dark"] .edition, [data-theme="dark"] .section, [data-theme="dark"] .layer-group, [data-theme="dark"] .story-list { border-color: #455548; }
@@ -380,6 +404,12 @@ h2 { font-size: 13px; letter-spacing: .01em; margin: 0; font-weight: 700; }
 [data-theme="dark"] .maplibregl-ctrl-group, [data-theme="dark"] .maplibregl-ctrl-group button { background: #26392c; }
 [data-theme="dark"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
 [data-theme="dark"] .tps-dialog { background: #202d25; border-color: #617866; color: #e8efe5; }
+[data-theme="dark"] .sources-dialog, [data-theme="dark"] .sources-dialog__head { background: #202d25; border-color: #526957; color: #e8efe5; }
+[data-theme="dark"] .sources-dialog__head small, [data-theme="dark"] .sources-dialog__head p, [data-theme="dark"] .sources-dialog__body span, [data-theme="dark"] .sources-dialog__foot { color: #bdcfc0; }
+[data-theme="dark"] .sources-dialog__body h3 { color: #e3f0e2; }
+[data-theme="dark"] .sources-dialog__body li, [data-theme="dark"] .sources-dialog__foot { border-color: #455b4b; }
+[data-theme="dark"] .sources-dialog__body a { color: #9ad8d3; }
+[data-theme="dark"] .sources-dialog__head button { background: #2d4935; border-color: #6c9672; color: #eff3e9; }
 [data-theme="dark"] .tps-dialog__head small, [data-theme="dark"] .tps-dialog__head button { color: #b7d1bd; }
 [data-theme="dark"] .tps-dialog__image { background: #28362d; border-color: #617866; }
 [data-theme="dark"] .rail-station-marker { background: #2b2528; color: #f2b4bb; }
@@ -425,6 +455,11 @@ h2 { font-size: 13px; letter-spacing: .01em; margin: 0; font-weight: 700; }
   .language-choice select { min-height: 44px; font-size: 16px; }
   .identity__controls { gap: 4px 10px; }
   .sidebar__body { padding: 14px 18px 16px; }
+  .sidebar__sources { padding-top: 18px; }
+  .sources-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .sources-dialog__head { padding: 17px 18px 13px; }
+  .sources-dialog__body { grid-template-columns: 1fr; gap: 20px; padding: 18px; }
+  .sources-dialog__foot { padding: 13px 18px 17px; }
   .edition, .description, .selection { display: none; }
   .intro { display: none; }
   .section { margin: 0; padding: 10px 0 0; }

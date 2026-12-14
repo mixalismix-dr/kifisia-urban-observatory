@@ -164,6 +164,7 @@
           </section>
 
           <div id="selection-content" hidden></div>
+          <div class="sidebar__sources"><button id="sources-open" type="button" aria-haspopup="dialog" aria-controls="sources-dialog">Sources &amp; data <span aria-hidden="true">↗</span></button></div>
         </div>
 
       </aside>
@@ -208,6 +209,37 @@
         <template id="density-legend-template"><div class="density-key" aria-label="Tree cover color scale from 1 to 100 percent"><span>1%</span><i></i><span>100%</span></div></template>
       </main>
     </div>
+    <dialog id="sources-dialog" class="sources-dialog" aria-labelledby="sources-title">
+      <header class="sources-dialog__head"><div><small>ABOUT THE MAP</small><h2 id="sources-title">Sources &amp; data</h2><p>Principal datasets and providers used in this map.</p></div><button id="sources-close" type="button" aria-label="Close sources">×</button></header>
+      <div class="sources-dialog__body">
+        <section><h3>Map backgrounds</h3><ul>
+          <li><a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" target="_blank" rel="noopener noreferrer">Esri World Imagery ↗</a><span>Imagery basemap; credits for visible imagery appear on the map.</span></li>
+          <li><a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap ↗</a><span>Street basemap, with OpenMapTiles and OpenStreetMap data.</span></li>
+          <li><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a><span>Mapped roads, building footprints, boundary and selected places.</span></li>
+        </ul></section>
+        <section><h3>Spatial planning &amp; land status</h3><ul>
+          <li><a href="https://data.gov.gr/dataset/geotemachia-oria-kai-kaek-ton-periochon-toy-leitoyrgoyntos-ktimatologioy" target="_blank" rel="noopener noreferrer">Hellenic Cadastre ↗</a><span>Parcel boundaries and ΚΑΕΚ; data retrieved in October 2026.</span></li>
+          <li><a href="https://sdigmap.tee.gov.gr/sdmportal/el/gia-polites" target="_blank" rel="noopener noreferrer">TEE Digital Map ↗</a><span>Published planning uses, civic spaces and forest-map status.</span></li>
+          <li><a href="https://polsxedia.ypen.gov.gr/tps_details/%CE%925_129" target="_blank" rel="noopener noreferrer">Ministry of Environment and Energy ↗</a><span>Three proposed local-plan scenarios for the Kifisia Municipal Unit, July 2025.</span></li>
+        </ul></section>
+        <section><h3>Landscape &amp; places</h3><ul>
+          <li><a href="https://land.copernicus.eu/en/products/urban-atlas" target="_blank" rel="noopener noreferrer">Copernicus Urban Atlas ↗</a><span>2021 land cover and building-block height estimates; 2018 CORINE is a separate, coarser layer.</span></li>
+          <li><a href="https://land.copernicus.eu/en/products/high-resolution-layer-forests-and-tree-cover?tab=tree_cover_density" target="_blank" rel="noopener noreferrer">Copernicus Tree Cover Density ↗</a><span>2024 reference year; 10 m source pixels.</span></li>
+          <li><a href="https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_34SGH_20260911_0_L2A" target="_blank" rel="noopener noreferrer">Sentinel-2 scene ↗</a><span>Vegetation index from 11 September 2026 imagery.</span></li>
+          <li><a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM" target="_blank" rel="noopener noreferrer">Copernicus GLO-30 ↗</a><span>Digital surface model and derived 20 m contours.</span></li>
+          <li><a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/" target="_blank" rel="noopener noreferrer">Meta / WRI canopy height ↗</a><span>Approximate 3D tree heights from 2019 local imagery.</span></li>
+          <li><a href="https://athensgis.gr/" target="_blank" rel="noopener noreferrer">Athens GIS ↗</a><span>Mapped parks, public spaces and transit stops.</span></li>
+          <li><a href="https://apdattikis.maps.arcgis.com/apps/webappviewer/index.html?id=2e32efbe241a4830a8b1ce41616cc368" target="_blank" rel="noopener noreferrer">Attica Water Directorate ↗</a><span>Modeled 100-year flood extent; not a live flood alert.</span></li>
+          <li><a href="https://kifissia.gr/" target="_blank" rel="noopener noreferrer">Municipality of Kifisia ↗</a><span>Published works, notices, facilities and local heritage information.</span></li>
+        </ul></section>
+        <section><h3>Transport &amp; weather</h3><ul>
+          <li><a href="https://transit.haroldpoi.dev/" target="_blank" rel="noopener noreferrer">Athens Transit API ↗</a><span>OASA vehicle positions via a community feed and route data; STASY scheduled departures.</span></li>
+          <li><a href="https://www.astynomia.gr/kykloforia-stous-dromous/deltio-kykloforias-attiki/" target="_blank" rel="noopener noreferrer">Attica Traffic Police ↗</a><span>Published traffic bulletin for Kifisias Avenue.</span></li>
+          <li><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo ↗</a><span>Weather forecast for one Kifisia location.</span></li>
+        </ul></section>
+      </div>
+      <footer class="sources-dialog__foot">Map credits change with the visible layers and remain available in the map corner. The legend gives the source and more information for each active layer.</footer>
+    </dialog>
     <dialog id="tps-dialog" class="tps-dialog" aria-labelledby="tps-dialog-title">
       <div class="tps-dialog__head"><div><small>ΥΠΕΝ · LOCAL PLAN · KIFISIA MUNICIPAL UNIT</small><h2 id="tps-dialog-title">Three proposed spatial scenarios</h2></div><button id="tps-close" type="button" aria-label="Close proposal maps">×</button></div>
       <p>Official July 2025 study drawings.</p>

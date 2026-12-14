@@ -32,6 +32,10 @@ test('Greek interface terms and dynamic labels', () => {
   assert.equal(translate('Dark mode'), 'Σκοτεινή εμφάνιση');
   assert.equal(translate('Light mode'), 'Φωτεινή εμφάνιση');
   assert.equal(translate('Weather in Kifisia'), 'Καιρός στην Κηφισιά');
+  assert.equal(translate('Sources & data'), 'Πηγές και δεδομένα');
+  assert.equal(translate('Map backgrounds'), 'Χαρτογραφικά υπόβαθρα');
+  assert.equal(translate('Spatial planning & land status'), 'Χωρικός σχεδιασμός και καθεστώς γης');
+  assert.equal(translate('Transport & weather'), 'Μετακινήσεις και καιρός');
   assert.equal(translate('Precipitation'), 'Υετός');
   assert.equal(translate('Choose map layers'), 'Επιλέξτε επίπεδα χάρτη');
   assert.equal(translate('Never show again'), 'Να μην εμφανιστεί ξανά');
