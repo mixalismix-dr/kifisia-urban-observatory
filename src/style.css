@@ -256,7 +256,7 @@ h2 { font-size: 13px; letter-spacing: .01em; margin: 0; font-weight: 700; }
 .transit-assistant__vehicles small { margin: 3px 0 7px; color: #587478; }
 .transit-assistant__map { min-height: 36px; border: 1px solid #6aa2a5; border-radius: 8px; padding: 7px 10px; background: #e2f0ed; color: #195361; font-size: 11px; font-weight: 700; }
 .transit-assistant__map:hover, .transit-assistant__map:focus-visible { background: #cce7e2; }
-.transit-assistant__form { position: sticky; bottom: -16px; display: grid; gap: 6px; margin: 11px -16px -16px; border-top: 1px solid #d5e4dd; padding: 11px 16px 16px; background: #f7faf6; }
+.transit-assistant__form { position: sticky; top: -16px; z-index: 1; display: grid; gap: 6px; margin: 11px -16px 0; border-top: 1px solid #d5e4dd; padding: 11px 16px; background: #f7faf6; }
 .transit-assistant__form label { font-size: 10px; font-weight: 700; }
 .transit-assistant__form > div { display: flex; gap: 6px; }
 .transit-assistant__form input { min-width: 0; flex: 1; min-height: 40px; border: 1px solid #b7cfca; border-radius: 9px; padding: 8px 10px; background: #fff; color: #173c43; font-size: 12px; }

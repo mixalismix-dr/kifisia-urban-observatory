@@ -36,6 +36,10 @@ export function initTransitAssistant(map, maplibregl) {
   let request = 0;
   let metroLine;
   let marker;
+  let panelOpen = false;
+  let panelAnimation;
+  let shownResult;
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function setLabels() {
     root.setAttribute('aria-label', tr('Transit help', 'Βοήθεια για τις συγκοινωνίες'));
@@ -50,22 +54,40 @@ export function initTransitAssistant(map, maplibregl) {
     input.placeholder = tr('e.g. Where is bus 721?', 'π.χ. Πού είναι το 721;');
     submit.textContent = tr('Ask', 'Ρωτήστε');
     document.querySelector('.transit-assistant__source').textContent = tr('Source: Athens Transit API ↗', 'Πηγή: Athens Transit API ↗');
-    launcher.querySelector('span').textContent = panel.hidden && result ? tr('Back to answer', 'Πίσω στην απάντηση') : tr('Transit help', 'Συγκοινωνίες');
+    launcher.querySelector('span').textContent = !panelOpen && result ? tr('Back to answer', 'Πίσω στην απάντηση') : tr('Transit help', 'Συγκοινωνίες');
     renderAnswer();
   }
 
   function openPanel() {
+    panelOpen = true;
+    panelAnimation?.cancel();
     panel.hidden = false;
+    panel.inert = false;
+    panel.removeAttribute('aria-hidden');
     launcher.setAttribute('aria-expanded', 'true');
     setLabels();
+    if (!reducedMotion()) panelAnimation = panel.animate([
+      { opacity: 0, transform: 'translateY(9px)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
     input.focus();
   }
 
   function closePanel() {
-    panel.hidden = true;
+    if (!panelOpen) return;
+    panelOpen = false;
+    panelAnimation?.cancel();
+    panel.inert = true;
+    panel.setAttribute('aria-hidden', 'true');
     launcher.setAttribute('aria-expanded', 'false');
     setLabels();
     launcher.focus();
+    if (reducedMotion()) { panel.hidden = true; return; }
+    panelAnimation = panel.animate([
+      { opacity: 1, transform: 'translateY(0)' },
+      { opacity: 0, transform: 'translateY(9px)' },
+    ], { duration: 160, easing: 'ease-in' });
+    panelAnimation.finished.then(() => { if (!panelOpen) panel.hidden = true; }).catch(() => {});
   }
 
   function showOnMap(point, label, note) {
@@ -79,7 +101,7 @@ export function initTransitAssistant(map, maplibregl) {
       .setPopup(new maplibregl.Popup({ className: 'transit-map-popup', offset: 18 }).setText(note))
       .addTo(map);
     closePanel();
-    map.flyTo({ center: point, zoom: 16, pitch: 45, duration: 900 });
+    map.flyTo({ center: point, zoom: 16, pitch: 45, duration: reducedMotion() ? 0 : 900 });
     marker.togglePopup();
   }
 
@@ -106,6 +128,8 @@ export function initTransitAssistant(map, maplibregl) {
   }
 
   function renderAnswer() {
+    const changed = shownResult !== result;
+    shownResult = result;
     answer.replaceChildren();
     if (!result) return;
     if (result.type === 'loading') {
@@ -158,6 +182,10 @@ export function initTransitAssistant(map, maplibregl) {
         if (result.total > result.vehicles.length) addText(answer, 'p', 'transit-assistant__caveat', tr(`Showing ${result.vehicles.length} of ${result.total} recent vehicles, nearest Kifissia first.`, `Εμφανίζονται ${result.vehicles.length} από ${result.total} πρόσφατα οχήματα, με πρώτο το πλησιέστερο στην Κηφισιά.`));
       }
     }
+    if (changed && !reducedMotion()) answer.animate([
+      { opacity: 0, transform: 'translateY(5px)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 170, easing: 'ease-out' });
   }
 
   async function ask(question) {
@@ -200,7 +228,7 @@ export function initTransitAssistant(map, maplibregl) {
     }
   }
 
-  launcher.addEventListener('click', () => panel.hidden ? openPanel() : closePanel());
+  launcher.addEventListener('click', () => panelOpen ? closePanel() : openPanel());
   document.querySelector('#transit-close').addEventListener('click', closePanel);
   document.querySelector('#transit-form').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -213,7 +241,7 @@ export function initTransitAssistant(map, maplibregl) {
       : tr('Where is bus 721?', 'Πού είναι το 721;');
     void ask(input.value);
   }));
-  root.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) closePanel(); });
+  root.addEventListener('keydown', (event) => { if (event.key === 'Escape' && panelOpen) closePanel(); });
   document.querySelector('#language-select').addEventListener('change', setLabels);
   setLabels();
 }
