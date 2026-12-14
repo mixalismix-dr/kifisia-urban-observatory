@@ -1138,21 +1138,56 @@ let railData;
 async function showRailStation(coordinates, name) {
   railPopup?.remove();
   const popup = new maplibregl.Popup({ className: 'route-popup rail-popup', closeOnClick: false, maxWidth: '340px', offset: 16 })
-    .setLngLat(coordinates).setDOMContent(selectionDetails(`M1 ${name}`, 'Loading stations…', 'Athens GIS · static rail data')).addTo(map);
+    .setLngLat(coordinates).setDOMContent(selectionDetails(`M1 ${name}`, 'Loading station information…', 'Athens Transit API · STASY')).addTo(map);
   railPopup = popup;
   try {
-    if (!railData) railData = Promise.all(['metro-stations', 'metro-line1'].map((part) =>
-      fetchJson(`${import.meta.env.BASE_URL}data/kifisia-${part}.geojson`)));
-    const [stations, line] = await railData;
+    if (!railData) railData = fetchJson('https://transit.haroldpoi.dev/v2/lines/stasy%3AM1');
+    const line = await railData;
+    if (line.line?.id !== 'stasy:M1' || !Array.isArray(line.patterns) || !line.stops) throw new Error('Invalid Line 1 data');
+    const stops = Object.values(line.stops);
+    const station = stops.reduce((closest, stop) => {
+      const distance = Math.hypot((stop.lon - coordinates[0]) * 87800, (stop.lat - coordinates[1]) * 111000);
+      return distance < closest.distance ? { stop, distance } : closest;
+    }, { distance: Infinity });
+    if (station.distance > 150) throw new Error('Station not found');
+    const departures = await fetchJson(`https://transit.haroldpoi.dev/v2/stops/${encodeURIComponent(station.stop.id)}`);
+    if (departures.stop?.id !== station.stop.id || !Array.isArray(departures.arrivals)) throw new Error('Invalid departures');
     if (railPopup !== popup) return;
+    const greek = document.documentElement.lang === 'el';
+    const stationName = greek ? station.stop.name : station.stop.name_en || station.stop.name;
+    const title = `${greek ? 'Γραμμή 1' : 'M1'} · ${stationName}`;
+    const pattern = line.patterns.filter((item) => Array.isArray(item.stops) && Array.isArray(item.shape))
+      .sort((a, b) => b.stops.length - a.stops.length)
+      .find((item) => item.stops[0] === 'stasy:κηφισια-metro');
+    if (!pattern) throw new Error('Line 1 route unavailable');
+    const sourceState = departures.sources?.find((source) => source.id === 'stasy')?.state
+      || line.sources?.find((source) => source.id === 'stasy')?.state;
+    const scheduleNote = sourceState === 'indicative'
+      ? 'Indicative STASY timetable; the published feed has expired. Times are not live.'
+      : 'Scheduled STASY times, not live train arrivals.';
     const content = document.createElement('div');
-    content.append(selectionDetails(`M1 ${name}`, 'Kifissia → Piraeus', 'Athens GIS · static route and stations; no live train position'));
+    content.append(selectionDetails(title, 'Kifissia → Piraeus', scheduleNote,
+      'https://github.com/angelospk/staseis-rt/blob/main/docs/API.md', 'Athens Transit API ↗'));
+    const heading = document.createElement('strong');
+    heading.textContent = 'Next scheduled departures';
+    content.append(heading);
+    const arrivals = departures.arrivals.filter((arrival) => arrival.line === 'stasy:M1' && Number.isFinite(arrival.at) && arrival.at >= Date.now() / 1000).slice(0, 4);
+    const times = document.createElement('p');
+    times.className = 'route-popup__trip';
+    times.textContent = arrivals.length ? arrivals.map((arrival) => {
+      const destination = greek ? arrival.headsign : stops.find((stop) => stop.name?.toUpperCase() === arrival.headsign)?.name_en || arrival.headsign;
+      return `${new Date(arrival.at * 1000).toLocaleTimeString(greek ? 'el-GR' : 'en-GB', { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit' })} ${destination}`;
+    }).join(' · ')
+      : 'No scheduled departures available.';
+    content.append(times);
     const list = document.createElement('ol');
     list.className = 'route-popup__stops';
-    for (const station of stations.features) {
+    for (const id of pattern.stops) {
+      const stop = line.stops[id];
+      if (!stop) continue;
       const item = document.createElement('li');
-      item.textContent = station.properties.name;
-      if (station.properties.name === name) item.className = 'route-popup__current';
+      item.textContent = greek ? stop.name : stop.name_en || stop.name;
+      if (id === station.stop.id) item.className = 'route-popup__current';
       list.append(item);
     }
     content.append(list);
@@ -1160,13 +1195,14 @@ async function showRailStation(coordinates, name) {
     button.type = 'button';
     button.className = 'route-popup__view';
     button.textContent = 'View full route ↗';
-    button.addEventListener('click', (event) => { event.stopPropagation(); fitRoute(line.features[0].geometry.coordinates.flat()); });
+    button.addEventListener('click', (event) => { event.stopPropagation(); fitRoute(pattern.shape.map(([lat, lon]) => [lon, lat])); });
     content.append(button);
     popup.setDOMContent(content);
-    showSelection(`M1 ${name}`, 'Kifissia → Piraeus · 24 stations', 'Athens GIS static data · no live train position');
+    showSelection(title, `Kifissia → Piraeus · ${pattern.stops.length} stations`, scheduleNote,
+      'https://github.com/angelospk/staseis-rt/blob/main/docs/API.md', 'Athens Transit API ↗');
   } catch {
     railData = null;
-    if (railPopup === popup) popup.setDOMContent(selectionDetails(`M1 ${name}`, 'Station list unavailable.', 'Athens GIS data could not be loaded'));
+    if (railPopup === popup) popup.setDOMContent(selectionDetails(`M1 ${name}`, 'Station information unavailable.', 'Athens Transit API could not be loaded.'));
   }
 }
 
