@@ -12,6 +12,7 @@ import { initI18n } from './i18n.js';
 import { busStopProgress } from './bus-stop-progress.js';
 import { initWeather } from './weather-layer.js';
 import { initTransitAssistant } from './transit-assistant.js';
+import { panelMotion } from './panel-motion.js';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './style.css';
@@ -1307,6 +1308,7 @@ document.querySelectorAll('.place').forEach((button) => {
 });
 
 const storyCard = document.querySelector('#story-card');
+const storyMotion = panelMotion(storyCard);
 let storyMarker;
 document.querySelectorAll('[data-story]').forEach((button) => button.addEventListener('click', () => {
   const story = stories[button.dataset.story];
@@ -1328,13 +1330,13 @@ document.querySelectorAll('[data-story]').forEach((button) => button.addEventLis
   licenseLink.rel = 'noopener noreferrer';
   licenseLink.textContent = 'CC BY-SA 4.0';
   credit.replaceChildren('Photo ', photoLink, ` · ${story.photoYear} · `, licenseLink);
-  storyCard.hidden = false;
+  storyMotion.show();
   storyMarker?.remove();
   storyMarker = new maplibregl.Marker({ color: '#9b5471' }).setLngLat(story.point).addTo(map);
-  map.flyTo({ center: story.point, zoom: 16.7, pitch: 52, duration: 1000 });
+  map.flyTo({ center: story.point, zoom: 16.7, pitch: 52, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1000 });
 }));
 document.querySelector('#story-close').addEventListener('click', () => {
-  storyCard.hidden = true;
+  storyMotion.hide();
   storyMarker?.remove();
 });
 
@@ -1430,6 +1432,17 @@ const tpsScenario = document.querySelector('#tps-scenario');
 const tpsMapScenario = document.querySelector('#tps-map-scenario');
 const tpsImage = document.querySelector('#tps-image');
 const tpsImageZoom = document.querySelector('#tps-image-zoom');
+let tpsClosing = false;
+function closeTps() {
+  if (tpsClosing || !tpsDialog.open) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { tpsDialog.close(); return; }
+  tpsClosing = true;
+  const animation = tpsDialog.animate([
+    { opacity: 1, transform: 'translateY(0)' },
+    { opacity: 0, transform: 'translateY(6px)' },
+  ], { duration: 180, easing: 'cubic-bezier(.4, 0, 1, 1)' });
+  animation.finished.then(() => { tpsDialog.close(); tpsClosing = false; }).catch(() => { tpsClosing = false; });
+}
 function updateTpsSummary() {
   for (const id of ['tps-scenario-summary', 'tps-dialog-summary']) document.querySelector(`#${id}`).textContent = tpsSummaries[tpsMapScenario.value];
 }
@@ -1438,6 +1451,10 @@ function showTps() {
   tpsScenario.value = tpsMapScenario.value;
   tpsImage.src = `${import.meta.env.BASE_URL}data/kifisia-tps-scenario-${tpsScenario.value}.jpg`;
   tpsDialog.showModal();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tpsDialog.animate([
+    { opacity: 0, transform: 'translateY(6px)' },
+    { opacity: 1, transform: 'translateY(0)' },
+  ], { duration: 220, easing: 'cubic-bezier(.22, 1, .36, 1)' });
 }
 document.querySelector('#tps-toggle').addEventListener('change', (event) => {
   document.querySelector('#tps-controls').hidden = !event.target.checked;
@@ -1455,7 +1472,8 @@ function clearTpsSelection() {
 tpsMapScenario.addEventListener('change', clearTpsSelection);
 tpsMapScenario.addEventListener('change', updateTpsSummary);
 document.querySelector('#tps-view-button').addEventListener('click', showTps);
-document.querySelector('#tps-close').addEventListener('click', () => tpsDialog.close());
+document.querySelector('#tps-close').addEventListener('click', closeTps);
+tpsDialog.addEventListener('cancel', (event) => { event.preventDefault(); closeTps(); });
 tpsImageZoom.addEventListener('click', () => {
   const enlarged = tpsDialog.querySelector('.tps-dialog__image').classList.toggle('is-zoomed');
   tpsImageZoom.setAttribute('aria-pressed', String(enlarged));
@@ -1467,7 +1485,7 @@ tpsScenario.addEventListener('change', () => {
   clearTpsSelection();
   updateTpsSummary();
 });
-document.querySelector('#tps-dialog').addEventListener('click', (event) => { if (event.target === tpsDialog) tpsDialog.close(); });
+document.querySelector('#tps-dialog').addEventListener('click', (event) => { if (event.target === tpsDialog) closeTps(); });
 for (const [input, other, layer] of [['ndvi-toggle', 'trees-toggle', 'tree-cover'], ['trees-toggle', 'ndvi-toggle', 'ndvi']]) {
   document.querySelector(`#${input}`).addEventListener('change', (event) => {
     if (!event.target.checked) return;

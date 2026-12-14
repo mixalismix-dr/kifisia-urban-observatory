@@ -274,10 +274,12 @@ h2 { font-size: 13px; letter-spacing: .01em; margin: 0; font-weight: 700; }
 .building-popup .maplibregl-popup-close-button { color: #476454; font-size: 18px; padding: 2px 7px; }
 .building-popup .selection__note { max-height: 140px; overflow: auto; }
 @media (prefers-reduced-motion: no-preference) {
-  .maplibregl-popup-content { animation: popup-enter 180ms ease-out both; }
-  .maplibregl-popup-tip { animation: popup-tip-enter 180ms ease-out both; }
-  @keyframes popup-enter { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+  .maplibregl-popup-content { animation: popup-enter 220ms cubic-bezier(.22, 1, .36, 1) both; }
+  .maplibregl-popup-tip { animation: popup-tip-enter 220ms ease-out both; }
+  .weather-card[open] .weather-card__body, .map-legend[open] > :not(summary), .layer-group[open] > :not(summary) { animation: panel-content-enter 220ms cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes popup-enter { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
   @keyframes popup-tip-enter { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes panel-content-enter { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 }
 .route-popup .maplibregl-popup-content { display: flex; flex-direction: column; width: min(320px, 76vw); max-height: min(420px, 52dvh); overflow: auto; padding: 14px; border: 1px solid #aebcae; border-radius: 10px; background: #f8f6ec; color: #20362c; box-shadow: 0 7px 24px #18322640; }
 .route-popup .maplibregl-popup-close-button { color: #476454; font-size: 18px; padding: 2px 7px; }
@@ -317,7 +319,7 @@ h2 { font-size: 13px; letter-spacing: .01em; margin: 0; font-weight: 700; }
 .tps-dialog__image img { display: block; width: 100%; min-width: 900px; height: auto; }
 .tps-dialog__image.is-zoomed img { width: max(1200px, 100%); max-width: none; }
 .tps-dialog > a { display: inline-block; margin-top: 10px; font-size: 11px; color: #294b35; }
-.tour-spotlight { position: fixed; z-index: 40; border: 2px solid #d5eab8; border-radius: 12px; box-shadow: 0 0 0 200vmax #10241dbb, 0 0 0 5px #d5eab85c; pointer-events: none; transition: left .2s, top .2s, width .2s, height .2s; }
+.tour-spotlight { position: fixed; z-index: 40; border: 2px solid #d5eab8; border-radius: 12px; box-shadow: 0 0 0 200vmax #10241dbb, 0 0 0 5px #d5eab85c; pointer-events: none; transition: left .2s, top .2s, width .2s, height .2s, opacity .18s; }
 .tour-card { position: fixed; z-index: 41; width: min(350px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 1px solid #9fb8a4; border-radius: 16px; padding: 18px 20px 17px; background: #fbfaf3; color: #20392b; box-shadow: 0 18px 55px #0b1d16a8; font: 12px 'Inter', sans-serif; }
 .tour-card[hidden], .tour-spotlight[hidden], .tour-card button[hidden] { display: none; }
 .tour-card__top, .tour-card__actions, .tour-card__actions > span { display: flex; align-items: center; justify-content: space-between; gap: 9px; }

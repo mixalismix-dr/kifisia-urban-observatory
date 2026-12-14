@@ -1,3 +1,5 @@
+import { panelMotion } from './panel-motion.js';
+
 const preferenceKey = 'kifisia-tour-hidden';
 
 export function shouldShowTour(storage) {
@@ -30,8 +32,10 @@ export function initTour() {
   const layersButton = document.querySelector('#mobile-layers-toggle');
   const app = document.querySelector('.app');
   const legend = document.querySelector('#map-legend');
+  const motion = panelMotion(card);
   let stepIndex = -1;
   let frame = 0;
+  let spotlightTimer;
   let layersWereOpen = false;
   let storage;
   try { storage = localStorage; } catch { storage = null; }
@@ -80,8 +84,10 @@ export function initTour() {
       if (step.sidebar !== app.classList.contains('layers-open')) layersButton.click();
     }
     if (step.legend) legend.open = true;
-    card.hidden = false;
+    motion.show();
+    clearTimeout(spotlightTimer);
     spotlight.hidden = false;
+    spotlight.style.opacity = '1';
     title.textContent = step.title;
     copy.textContent = step.copy;
     progress.textContent = `${String(index + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
@@ -96,8 +102,13 @@ export function initTour() {
   function close() {
     stepIndex = -1;
     cancelAnimationFrame(frame);
-    card.hidden = true;
-    spotlight.hidden = true;
+    clearTimeout(spotlightTimer);
+    motion.hide();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) spotlight.hidden = true;
+    else {
+      spotlight.style.opacity = '0';
+      spotlightTimer = setTimeout(() => { spotlight.hidden = true; }, 180);
+    }
     if (compact() && app.classList.contains('layers-open') !== layersWereOpen) layersButton.click();
     launch.focus({ preventScroll: true });
   }

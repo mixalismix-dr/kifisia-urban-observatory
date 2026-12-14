@@ -1,3 +1,5 @@
+import { panelMotion } from './panel-motion.js';
+
 const api = 'https://transit.haroldpoi.dev';
 const normalize = (value) => value.toLocaleLowerCase('el').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
 
@@ -37,7 +39,7 @@ export function initTransitAssistant(map, maplibregl) {
   let metroLine;
   let marker;
   let panelOpen = false;
-  let panelAnimation;
+  const motion = panelMotion(panel);
   let shownResult;
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -60,34 +62,19 @@ export function initTransitAssistant(map, maplibregl) {
 
   function openPanel() {
     panelOpen = true;
-    panelAnimation?.cancel();
-    panel.hidden = false;
-    panel.inert = false;
-    panel.removeAttribute('aria-hidden');
+    motion.show();
     launcher.setAttribute('aria-expanded', 'true');
     setLabels();
-    if (!reducedMotion()) panelAnimation = panel.animate([
-      { opacity: 0, transform: 'translateY(9px)' },
-      { opacity: 1, transform: 'translateY(0)' },
-    ], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
     input.focus();
   }
 
   function closePanel() {
     if (!panelOpen) return;
     panelOpen = false;
-    panelAnimation?.cancel();
-    panel.inert = true;
-    panel.setAttribute('aria-hidden', 'true');
+    motion.hide();
     launcher.setAttribute('aria-expanded', 'false');
     setLabels();
     launcher.focus();
-    if (reducedMotion()) { panel.hidden = true; return; }
-    panelAnimation = panel.animate([
-      { opacity: 1, transform: 'translateY(0)' },
-      { opacity: 0, transform: 'translateY(9px)' },
-    ], { duration: 160, easing: 'ease-in' });
-    panelAnimation.finished.then(() => { if (!panelOpen) panel.hidden = true; }).catch(() => {});
   }
 
   function showOnMap(point, label, note) {
@@ -183,9 +170,9 @@ export function initTransitAssistant(map, maplibregl) {
       }
     }
     if (changed && !reducedMotion()) answer.animate([
-      { opacity: 0, transform: 'translateY(5px)' },
+      { opacity: 0, transform: 'translateY(4px)' },
       { opacity: 1, transform: 'translateY(0)' },
-    ], { duration: 170, easing: 'ease-out' });
+    ], { duration: 140, easing: 'ease-out' });
   }
 
   async function ask(question) {

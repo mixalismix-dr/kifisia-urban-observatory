@@ -246,7 +246,13 @@ export function initWeather(map, updateLegend) {
   document.querySelectorAll('[data-weather-view]').forEach((button) => button.addEventListener('click', () => {
     forecastView = button.dataset.weatherView;
     document.querySelectorAll('[data-weather-view]').forEach((option) => { option.setAttribute('aria-pressed', String(option === button)); });
-    if (latest) render();
+    if (latest) {
+      render();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector('#weather-forecast').animate([
+        { opacity: 0, transform: 'translateY(4px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ], { duration: 140, easing: 'ease-out' });
+    }
   }));
   document.querySelector('#language-select').addEventListener('change', () => queueMicrotask(() => {
     if (latest) render();
