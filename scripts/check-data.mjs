@@ -30,11 +30,22 @@ for (const [file, geometry] of [
   ['kifisia-civic-pois.geojson', 'Point'],
   ['kifisia-landmarks.geojson', 'Point'],
   ['kifisia-canopy-forms.geojson', 'Point'],
+  ['kifisia-twin-trees.geojson', 'Point'],
+  ['kifisia-twin-paths.geojson', ['LineString', 'MultiLineString']],
+  ['kifisia-twin-buildings.geojson', ['Polygon', 'MultiPolygon']],
 ]) {
   const data = JSON.parse(readFileSync(new URL(`../public/data/${file}`, import.meta.url), 'utf8'));
   assert.equal(data.type, 'FeatureCollection');
   assert.ok(data.features.length > 0, `${file} has no features`);
   assert.ok(data.features.every((feature) => feature.geometry && [geometry].flat().includes(feature.geometry.type)), `${file} has unexpected geometry`);
+}
+const twin = JSON.parse(readFileSync(new URL('../public/data/kifisia-twin-buildings.geojson', import.meta.url), 'utf8')).features;
+assert.ok(twin.some(f => f.properties.ml) && twin.some(f => f.properties.basis === 'osm'));
+for (const { properties: p } of twin) {
+  if (p.basis === 'unknown') assert.ok(p.ml && !('height_m' in p));
+  else assert.ok(p.height_m > 0 && p.height_m <= 60);
+  if (p.levels && p.basis !== 'osm') assert.equal(p.basis, 'levels');
+  if (p.ml) assert.ok(p.ml >= .9);
 }
 const planning = JSON.parse(readFileSync(new URL('../public/data/kifisia-planning-uses.geojson', import.meta.url), 'utf8'));
 assert.ok(planning.features.some(({ properties }) => properties.plan === 'ΓΠΣ' && properties.fekUrl?.startsWith('https://')));

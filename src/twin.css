@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+body { margin: 0; background: #d8dfce; font: 500 14px Inter, sans-serif; color: #fffdf5; }
+#map { position: fixed; inset: 0; }
+.glass, dialog {
+  background: rgb(18 47 41 / 94%); backdrop-filter: blur(14px); color: inherit;
+  border: 1px solid #ffffff36; border-radius: 20px; box-shadow: 0 6px 26px #142b2440;
+}
+.glass { position: fixed; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 5px; }
+header, nav, footer div { display: flex; align-items: center; gap: 3px; }
+header { top: max(14px, env(safe-area-inset-top)); }
+h1 { margin: 0 14px; font-size: 17px; letter-spacing: -.5px; }
+button, header a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 15px; border: 0;
+  background: transparent; color: inherit; font: 600 13px Inter,sans-serif; text-decoration: none; cursor: pointer;
+}
+header a, #language, #info, dialog button { background: #ffffff10; }
+button:hover, header a:hover { background: #ffffff23; }
+[aria-pressed=true], [aria-pressed=true]:hover { color: #173a32; background: #cdf1c1; }
+nav { top: calc(max(14px, env(safe-area-inset-top)) + 64px); }
+footer { bottom: calc(44px + env(safe-area-inset-bottom)); text-align: center; }
+footer [hidden], #legend:not([hidden]) ~ small { display: none; }
+#compare { width: 100%; margin-top: 4px; border: 1px solid #ffffff36; }
+#legend { padding: 8px; gap: 14px; font-size: 11px; }
+#legend span::before { content: ''; display: inline-block; border: 2px solid #73faff; width: 9px; height: 9px; margin-right: 5px; vertical-align: middle; }
+#legend span + span::before { border-color: #ffcc58; }
+.maplibregl-popup-content { white-space: pre-line; }
+small { display: block; margin: 9px 0 6px; color: #d2e3d9; font-size: 11px; }
+output.glass { top: 46%; white-space: normal; width: max-content; max-width: 78%; padding: 15px 20px; }
+dialog { width: min(390px, 78vw); padding: 24px; line-height: 1.6; }
+dialog::backdrop { background: #14251e66; }
+dialog a { color: #cdf1c1; }
+dialog h2 { margin: 0; font-size: 19px; }
+form { margin-top: 18px; text-align: right; }
+.maplibregl-ctrl-top-right { top: 35%; }
+.maplibregl-popup-content { color: #19382e; padding: 16px 27px 16px 16px; border-radius: 12px; }
+.maplibregl-popup-close-button { min-width: 24px; min-height: 28px; padding: 0; }
+@media (max-width: 540px) {
+  header { width: calc(100% - 24px); justify-content: space-between; box-sizing: border-box; }
+  h1 { font-size: clamp(12px, 3.8vw, 16px); margin: 0; }
+  button, header a { padding: 0 8px; font-size: 12px; }
+  header a span:first-child { font-size: 18px; }
+  header a span:last-child { position: absolute; clip-path: inset(50%); }
+  small { font-size: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button, header a { transition: background .25s; }
+  dialog[open] { animation: reveal .25s ease-out; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(8px); } }
+}

@@ -6,6 +6,7 @@ scripts/downloads directory; only the compact GeoJSON is published.
 
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CLIP = ROOT / "scripts/downloads/kifisia-canopy-height-v2.tif"
 DENSITY = ROOT / "scripts/downloads/tree_kifisia.tif"
 OUTPUT = ROOT / "public/data/kifisia-canopy-forms.geojson"
+twin = '--twin' in sys.argv
+if twin:
+    OUTPUT = ROOT / "scripts/downloads/twin-canopy.geojson"
 SOURCE = (
     "/vsicurl/https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/"
     "dinov3_global_chm_v2_ml3/chm/1221002031.tif"
@@ -45,7 +49,15 @@ density = gdal.Warp("", str(DENSITY), resampleAlg="near", **warp).ReadAsArray()
 # Local maxima give representative canopy centers. Connected plateaus become
 # one form; these forms are visual samples, never an individual-tree count.
 peaks = (heights >= 5) & (density >= 25) & (density <= 100)
-peaks &= heights == maximum_filter(heights, size=7)
+if twin:
+    # Copernicus has nodata inside parts of the Grove. Use canopy peaks only
+    # inside mapped parks there, leaving cover unknown for these samples.
+    parks = gdal.GetDriverByName('MEM').Create('',width,height,1,gdal.GDT_Byte)
+    parks.SetProjection(surface.GetProjection())
+    parks.SetGeoTransform(surface.GetGeoTransform())
+    gdal.Rasterize(parks, str(ROOT / 'public/data/kifisia-parks.geojson'), burnValues=[1])
+    peaks |= (parks.ReadAsArray() == 1) & (density == 255) & (heights >= 6) & (heights <= 45)
+peaks &= heights == maximum_filter(heights, size=3 if twin else 7)
 regions, count = label(peaks)
 rows, columns = np.where(peaks)
 ids = regions[rows, columns]
@@ -67,11 +79,16 @@ for region in range(1, count + 1):
     column = round(column_sum[region] / weights[region])
     top = int(heights[row, column])
     cover = int(density[row, column])
-    if top < 5 or not 25 <= cover <= 100:
+    if twin and not peaks[row,column]:
+        row, column = rows[np.argmax(ids == region)], columns[np.argmax(ids == region)]
+        top, cover = int(heights[row,column]), int(density[row,column])
+    if twin and cover == 255:
+        cover = None
+    elif top < 5 or not 25 <= cover <= 100:
         continue
     x, y = gdal.ApplyGeoTransform(form_gt, column + 0.5, row + 0.5)
     lon, lat, _ = to_lonlat.TransformPoint(x, y)
-    radius = round(min(8, max(2.2, top * (0.28 + cover * 0.002))), 1)
+    radius = round(min(8, max(2.2, top * (0.28 + cover * 0.002 if cover is not None else .35))), 1)
     features.append({
         "type": "Feature",
         "geometry": {"type": "Point", "coordinates": [round(lon, 7), round(lat, 7)]},

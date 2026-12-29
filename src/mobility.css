@@ -1,0 +1,56 @@
+#rides {
+  left: 16px; top: 148px; width: 338px; max-height: calc(100dvh - 166px - var(--credit-height,48px));
+  padding: 10px 14px; white-space: normal; transform: none; box-sizing: border-box;
+  display: flex; flex-direction: column; font-size: 13px; overflow: auto; scrollbar-width: thin;
+}
+#rides[hidden], #rides.folded #ride-body, #rides.folded #ride-status { display: none; }
+#rides [hidden] { display:none; }
+.ride-preview { width:100%; height:68px; object-fit:contain; filter:drop-shadow(0 6px 6px #0006); }
+#mobility { color: #cef0b9; border: 1px solid #729884; }
+#mobility[aria-expanded=true], #follow { background: #cef0b9; color:#173a32; }
+#rides button { padding: 0 9px; font-size: 12px; }
+#rides button:disabled { opacity: .6; cursor: default; }
+.ride-row, .ride-stats, .angles { display: flex; align-items: center; gap: 4px; }
+.ride-row strong { margin-right: auto; font-size: 15px; }
+.ride-row button, .angles button { background: #ffffff10; flex: 1; }
+.ride-row button:hover, .angles button:hover { background:#ffffff22; }
+#rides .angles button[aria-pressed=true] { background:#bbdfed; color:#0d3440; }
+#fold, #leave { flex: none; }
+#rides #leave { font-size: 22px; }
+#ride-title { padding: 8px 0; font-size: 15px; line-height: 1.35; }
+#ride-title .back { float: right; color:#b9dfec; }
+.next-label { display:block; font-size:12px; margin-top:5px; color:#c6ebae; }
+#ride-body { min-height:0; display:flex; flex-direction:column; gap:7px; }
+#ride-body input[type=search] { font:inherit; border:1px solid #adc7c369; background:#0c251f; border-radius:12px; padding: 12px; color:white; }
+#ride-body input::placeholder { color:#bfcec7; }
+.ride-list { overflow:auto; min-height:80px; max-height:36dvh; scrollbar-width:thin; position:relative; }
+#rides .ride-item { display:grid; grid-template-columns: 39px 1fr auto; width:100%; text-align:left; padding:7px 4px; border-bottom:1px solid #ffffff1a; border-radius: 6px; }
+.ride-item b { font-size:12px; text-align:center; color:#cff0b9; }
+.ride-item span { font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+.ride-item small { margin:2px 0 0; font-size:10px; font-weight:400; }
+.ride-item em { font:500 11px Inter,sans-serif; color:#c1e6f4; }
+.ride-item.passed { opacity:.7; }
+.ride-item[aria-current] { background:#4d7862; }
+#ride-body input[type=range] { width:100%; min-height:20px; margin:0; accent-color:#b4ed93; cursor:pointer; }
+.ride-stats span { flex:1; font-size:11px; color:#c1d9d3; }
+.ride-stats strong { font-size:14px; color:white; display:block; padding:3px 0; }
+.angles { display:grid; grid-template-columns: repeat(3,1fr); }
+.vehicle-badge { min-width:34px; min-height:25px; padding:4px 7px; font-size:11px; background:#125078; color:white; border:2px solid white; box-shadow:0 2px 6px #0005; }
+.vehicle-badge.rail-badge { background:#126445; }
+.vehicle-badge:hover,.vehicle-badge.picked { z-index:1; background:#ffd88c; color:#182f2a; }
+#map { z-index:0; }
+#ride-status { line-height:1.45; }
+@media(max-width:760px),(orientation:portrait) {
+  #rides { top:auto; bottom:var(--credit-height,50px); left:10px; right:10px; width:auto; max-height:47dvh; }
+  #ride-body { flex-shrink:0; }
+  .ride-list { max-height:21dvh; }
+  #ride-title { font-size:13px; }
+  #rides .ride-row button { padding:0 6px; }
+}
+@media(max-width:430px) {
+  nav.glass { width:calc(100% - 18px); box-sizing:border-box; }
+  nav.glass button { flex:auto; font-size:11px; padding:0 4px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #rides:not([hidden]) { animation:reveal .25s ease-out; }
+}

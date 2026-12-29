@@ -199,7 +199,7 @@ export function initWeather(map, updateLegend) {
       ? (greek ? 'Τα στοιχεία καιρού δεν είναι πλέον πρόσφατα.' : 'Weather data are no longer recent.')
       : refreshFailed
         ? (greek ? 'Η ενημέρωση απέτυχε· εμφανίζεται η τελευταία διαθέσιμη πρόγνωση.' : 'Update failed; showing the last available forecast.')
-        : hasEffect ? '' : (greek ? 'Αίθριος ουρανός: χωρίς επικάλυψη στον χάρτη.' : 'Clear sky: no map overlay.');
+        : '';
     toggle.disabled = stale || !hasEffect;
     layer.setWeather(current);
     layer.visible = toggle.checked && !toggle.disabled;

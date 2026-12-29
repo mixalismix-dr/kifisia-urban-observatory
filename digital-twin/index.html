@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kifisia Digital Twin</title>
+</head>
+<body>
+  <main id="map"></main>
+  <header class="glass">
+    <a href="%BASE_URL%"><span aria-hidden="true">←</span> <span data-el="Παρατηρητήριο">Observatory</span></a>
+    <h1>Kifisia Digital Twin</h1>
+    <button id="language">ΕΛ</button>
+  </header>
+  <nav class="glass">
+    <button data-el="Κηφισιά">Kifisia</button>
+    <button data-el="Νέα Ερυθραία">Nea Erythraia</button>
+    <button data-el="Εκάλη">Ekali</button>
+    <button id="mobility" aria-controls="rides" aria-expanded="false" disabled data-el="Μετακινήσεις">Mobility</button>
+  </nav>
+  <aside class="glass" id="rides" hidden>
+    <div class="ride-row">
+      <strong data-el="Συγκοινωνίες">Public transport</strong>
+      <button id="fold" aria-expanded="true" data-el="Σύμπτυξη">Collapse</button>
+      <button id="leave" aria-label="Close / Κλείσιμο">×</button>
+    </div>
+    <div id="ride-title"></div>
+    <div id="ride-body"></div>
+    <small id="ride-status" role="status"></small>
+  </aside>
+  <footer class="glass">
+    <div id="model">
+      <button id="detail" aria-pressed="true" data-el="Όψεις">Façades</button>
+      <button id="cars" aria-pressed="false" data-el="Οχήματα">Cars</button>
+      <button id="light" aria-pressed="false" data-el="Σούρουπο">Dusk</button>
+      <button id="info" data-el="Πηγές">Sources</button>
+    </div>
+    <div id="legend" hidden><span>OpenStreetMap</span><span>Microsoft / Overture</span></div>
+    <button id="compare" aria-pressed="false" disabled data-el="Σύγκριση με εικόνες Esri">Compare with Esri imagery</button>
+    <small data-el="Ενδεικτικές όψεις · Προσομοίωση κυκλοφορίας">Illustrative façades · Simulated traffic</small>
+  </footer>
+  <output class="glass" data-el="Φόρτωση τρισδιάστατου χάρτη…">Loading 3D map…</output>
+  <dialog aria-labelledby="title">
+    <h2 id="title" data-el="Το τρισδιάστατο μοντέλο">About the 3D model</h2>
+    <p data-el="Τα περιγράμματα του OpenStreetMap συμπληρώνονται με αυτόματες ανιχνεύσεις της Microsoft μέσω του Overture Maps. Επιλέξτε κτίριο για να δείτε την προέλευση του περιγράμματος και του ύψους.">OpenStreetMap footprints are supplemented by Microsoft detections via Overture Maps. Select a building to see its footprint and height sources.</p>
+    <p data-el="Προηγούνται τα καταγεγραμμένα ύψη και οι όροφοι του OpenStreetMap (3,2 μ. ανά όροφο). Ακολουθούν εκτιμήσεις από τον κάνναβο 10 μ. του Copernicus 2021 μέσω του Athens GIS. Για βοηθητικά κτίσματα χρησιμοποιούνται 3 μ. και για τα υπόλοιπα κτίρια χωρίς στοιχεία 8 μ.">Mapped heights and floor counts (3.2 m per floor) take priority over Copernicus 2021 block estimates via Athens GIS. Some ancillary structures use 3 m. Other missing heights default to 8 m.</p>
+    <p data-el="Οι αυτόματες ανιχνεύσεις χωρίς εκτίμηση ύψους εμφανίζονται μόνο στη σύγκριση. Οι εικόνες Esri μπορεί να διαφέρουν χρονικά ή να εμφανίζουν μετατόπιση των στεγών.">Detections without height estimates appear only in comparison mode. Esri imagery may show different dates or displaced roofs.</p>
+    <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a> · <a href="https://github.com/microsoft/GlobalMLBuildingFootprints">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>
+    <p data-el="Σε κοντινή προβολή εμφανίζονται ενδεικτικά παράθυρα και εξώστες. Τα οχήματα κινούνται σε χαρτογραφημένες οδούς με υποθετικές ταχύτητες.">Zoom in to see generated windows and balconies. Cars follow mapped roads at simulated speeds.</p>
+    <p data-el="Άλση και πάρκα · Athens GIS. Δέντρα · Meta / WRI CHMv2 (CC BY 4.0) και Copernicus 2024.">Parks · Athens GIS. Trees · Meta / WRI CHMv2 (CC BY 4.0) and Copernicus 2024.</p>
+    <a href="https://athensgis.gr/">Athens GIS</a> · <a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/">Meta / WRI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    <form method="dialog"><button data-el="Κλείσιμο">Close</button></form>
+  </dialog>
+  <script type="module" src="/src/twin.js"></script>
+</body>
+</html>

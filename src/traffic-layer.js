@@ -44,7 +44,7 @@ function position(road, distance) {
   return { x: a[0] + t * (b[0] - a[0]), y: a[1] + t * (b[1] - a[1]), bearing: Math.atan2(b[0] - a[0], -(b[1] - a[1])) };
 }
 
-export function createTrafficLayer(map) {
+export function createTrafficLayer(map, { trueScale = false } = {}) {
   return {
     id: 'estimated-traffic', type: 'custom', renderingMode: '3d', visible: false, roads: [], cars: [], bulletin: null,
     onAdd(_, gl) {
@@ -102,7 +102,7 @@ export function createTrafficLayer(map) {
     render(gl, args) {
       if (!this.visible || map.getZoom() < 15 || !this.cars.length) return;
       const seconds = Date.now() / 1000;
-      const size = Math.min(6, Math.max(1.5, 2.5 * 2 ** (17 - map.getZoom())));
+      const size = trueScale ? 1 : Math.min(6, Math.max(1.5, 2.5 * 2 ** (17 - map.getZoom())));
       for (const { road, model, offset, trafficLevel } of this.cars) {
         const speed = (speeds[road.className] || 20) / 3.6 * ([1, 1, 0.6, 0.3][trafficLevel] || 1);
         const point = position(road, (offset + seconds * speed) % road.length);

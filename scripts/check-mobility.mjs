@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { vehiclePose, turn } from '../src/ride-motion.js';
+const v = { position:{ lon:23.8, lat:38, at:100 }, motion:{ speed:5, path:[[38,23.8],[38.001,23.8]] } };
+assert.ok(Math.abs(vehiclePose(v,110).coordinate[1]-38-50/111000)<1e-8);
+assert.deepEqual(vehiclePose(v,170).coordinate,[23.8,38.001]);
+assert.equal(turn(359,1,.5),360);
+v.motion.knots=[[0,100],[0,110],[111,130],[111,140],[222,160]];
+v.motion.path_beyond=[[38.001,23.8],[38.002,23.8]];
+assert.equal(vehiclePose(v,105).speed,0);
+assert.equal(vehiclePose(v,135).speed,0);
+assert.ok(Math.abs(vehiclePose(v,150).coordinate[1]-38.0015)<1e-8);
+assert.ok(Math.abs(vehiclePose(v,165).coordinate[1]-38.002)<1e-8);
+v.motion.path=null;
+assert.deepEqual(vehiclePose(v,150).coordinate,[23.8,38]);

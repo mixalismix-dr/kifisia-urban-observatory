@@ -12,7 +12,7 @@ const materials = {
   wheel: new THREE.MeshLambertMaterial({ color: '#26343a' }),
 };
 
-function busModel() {
+export function busModel() {
   const bus = new THREE.Group();
   const box = (width, length, height, x, y, z, material) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, length, height), material);
@@ -28,9 +28,12 @@ function busModel() {
   box(2.4, 0.08, 0.85, 0, 5.84, 2.05, materials.glass);
   for (const side of [-1, 1]) {
     box(0.06, 8.4, 0.82, side * 1.28, 0, 2.25, materials.glass);
+    for (const y of [-3,-1.5,0,1.5,3]) box(.07,.08,.84,side*1.29,y,2.25,materials.white);
+    box(.4,.1,.2,side*.85,-5.84,.77,materials.yellow);
     box(0.08, 9.9, 0.16, side * 1.3, 0, 1.15, materials.yellow);
     for (const axle of [-3.8, 3.8]) box(0.32, 0.9, 0.9, side * 1.36, axle, 0.52, materials.wheel);
   }
+  for (const y of [-4.7,1.35]) box(.1,1.1,1.95,1.31,y,1.55,materials.glass);
   box(1.25, 2.4, 0.22, 0, 1.3, 2.92, materials.roof);
   box(1.1, 1.4, 0.19, 0, -2.1, 2.9, materials.roof);
   return bus;

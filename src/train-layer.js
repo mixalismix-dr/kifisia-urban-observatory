@@ -47,7 +47,7 @@ function trainModel() {
   return train;
 }
 
-export function createTrainLayer(map) {
+export function createTrainLayer(map, busTemplate = null) {
   const origin = maplibregl.MercatorCoordinate.fromLngLat([23.808, 38.067]);
   const metres = origin.meterInMercatorCoordinateUnits();
   return {
@@ -69,18 +69,18 @@ export function createTrainLayer(map) {
       if (!this.scene) return;
       const active = new Set(trains.map((train) => train.id));
       for (const [id, model] of this.models) if (!active.has(id)) { this.scene.remove(model); this.models.delete(id); }
-      for (const { id, coordinate, bearing } of trains) {
+      for (const { id, coordinate, bearing, bus } of trains) {
         const point = maplibregl.MercatorCoordinate.fromLngLat(coordinate);
         let model = this.models.get(id);
-        if (!model) { model = this.template.clone(true); this.scene.add(model); this.models.set(id, model); }
+        if (!model) { model = (bus ? busTemplate : this.template).clone(true); this.scene.add(model); this.models.set(id, model); }
         model.position.set((point.x - origin.x) / metres, (point.y - origin.y) / metres, 0);
         model.rotation.z = bearing * Math.PI / 180;
       }
       map.triggerRepaint();
     },
     render(gl, args) {
-      if (!this.visible || map.getZoom() < 13 || !this.models.length) return;
-      const size = Math.min(5, Math.max(1, 1.2 * 2 ** (17 - map.getZoom())));
+      if (!this.visible || map.getZoom() < 13 || !this.models.size) return;
+      const size = busTemplate ? 1 : Math.min(5, Math.max(1, 1.2 * 2 ** (17 - map.getZoom())));
       for (const model of this.models.values()) model.scale.setScalar(size);
       const projection = new THREE.Matrix4().fromArray(args.defaultProjectionData.mainMatrix);
       const local = new THREE.Matrix4().makeTranslation(origin.x, origin.y, 0)
